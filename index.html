@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Undertale Soul Test</title>
+    <meta name="description" content="Undertale Soul Test - Interactive Trait Finder.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="crt-overlay"></div>
+    <canvas id="bg-canvas"></canvas>
+    <div id="screen-flash" class="screen-flash"></div>
+
+    <audio id="audio-voice" src="Sound/voice_beeps.mp3" preload="auto" playsinline></audio>
+    <audio id="audio-button" src="Sound/button_sfx.mp3" preload="auto" playsinline></audio>
+    <audio id="audio-encounter" src="Sound/encounter_sfx.mp3" preload="auto" playsinline></audio>
+    <audio id="audio-bgm-quiz" src="Sound/bgm_quiz.mp3" preload="auto" loop playsinline></audio>
+    <audio id="audio-bgm-finale" src="Sound/bgm_finale.mp3" preload="auto" playsinline></audio>
+
+    <main class="game-container">
+        
+        <header id="top-bar" class="top-bar">
+            <button id="dev-skip-btn" class="icon-btn" type="button" aria-label="Skip to Finale">* [ DEV SKIP ]</button>
+            <div class="top-bar-spacer"></div>
+            <button id="audio-toggle" class="icon-btn" type="button" aria-label="Toggle Audio">AUDIO: ON</button>
+        </header>
+
+        <div id="quiz-view" class="quiz-view">
+            <div class="soul-wrapper">
+                <div id="soul-container" class="soul-container">
+                    <img id="soul-img" src="image/Determination.webp" alt="Soul emblem" class="soul-image">
+                </div>
+            </div>
+
+            <section class="undertale-box" id="dialogue-box" tabindex="0" role="region" aria-live="polite">
+                <div id="dialogue" class="dialogue-text"></div>
+                <div id="skip-hint" class="skip-hint">[TAP TO SKIP]</div>
+            </section>
+
+            <section id="options" class="options-container" aria-label="Quiz Choices"></section>
+        </div>
+
+        <div id="cinematic-view" class="cinematic-view hidden">
+            <div id="cinematic-soul-wrapper" class="cinematic-soul-wrapper">
+                <div id="orbit-ring" class="orbit-ring">
+                    <img src="image/Determination.webp" alt="Red" class="orbit-soul red">
+                    <img src="image/Patience.webp" alt="Cyan" class="orbit-soul cyan">
+                    <img src="image/Bravery.webp" alt="Orange" class="orbit-soul orange">
+                    <img src="image/Integrity.webp" alt="Blue" class="orbit-soul blue">
+                    <img src="image/Persevarance.webp" alt="Purple" class="orbit-soul purple">
+                    <img src="image/Kindness.webp" alt="Green" class="orbit-soul green">
+                    <img src="image/Justice.webp" alt="Yellow" class="orbit-soul yellow">
+                </div>
+
+                <img id="cinematic-soul-img" src="image/Determination.webp" alt="Winning Soul" class="cinematic-soul-img dim-white">
+            </div>
+
+            <div id="cinematic-buildup-text" class="cinematic-buildup-text">* YOUR SOUL IS ECHOING IN THE DARK...</div>
+
+            <h1 id="cinematic-title" class="cinematic-title hidden"></h1>
+            <div id="cinematic-lore" class="cinematic-lore hidden"></div>
+            <div id="cinematic-action" class="cinematic-action hidden"></div>
+        </div>
+
+    </main>
+
+    <script src="data_urls.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

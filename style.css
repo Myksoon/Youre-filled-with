@@ -1,0 +1,540 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'VT323', monospace;
+    overflow-x: hidden;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 12px 8px;
+    position: relative;
+}
+
+.crt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+        90deg,
+        rgba(255, 0, 0, 0.03),
+        rgba(0, 255, 0, 0.01),
+        rgba(0, 0, 255, 0.03)
+    );
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+    z-index: 999;
+}
+
+#bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.screen-flash {
+    position: fixed;
+    inset: 0;
+    background-color: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 0.05s ease-out;
+}
+
+.screen-flash.active {
+    opacity: 1;
+}
+
+.game-container {
+    width: 95%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    margin: 0 auto;
+}
+
+.top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: -10px;
+    margin-bottom: 8px;
+    font-family: 'Press Start 2P', monospace;
+    position: relative;
+    z-index: 20;
+}
+
+.top-bar-spacer {
+    flex: 1;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 2.5vw, 10px);
+    line-height: 1;
+    padding: 8px 14px;
+    min-height: 38px; /* Touch friendly size */
+    cursor: pointer;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 25;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.icon-btn:hover, .icon-btn:focus-visible, .icon-btn:active {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffff00;
+    box-shadow: 0 0 8px #ffff00;
+    outline: none;
+}
+
+/* 6. STANDARD QUIZ VIEW */
+.quiz-view {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.soul-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -4px;
+    margin-bottom: 20px; /* Exact 20px spacing above the middle text box */
+    min-height: 48px;
+}
+
+.soul-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    position: relative;
+}
+
+/* CLEAN SOUL IMAGE BASE */
+.soul-image, .cinematic-soul-img, .orbit-soul {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.soul-image {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    animation: float 2.5s ease-in-out infinite, pulse 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px #ff0000);
+    transition: filter 0.5s ease, transform 0.3s ease;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes pulse {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.05; }
+}
+
+.undertale-box {
+    width: 100%;
+    background-color: #000000;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 3px #000000 inset, 0 0 0 6px #ffffff inset;
+    padding: 14px 18px;
+    border-radius: 2px;
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    position: relative;
+    cursor: pointer;
+}
+
+.dialogue-text {
+    font-family: 'VT323', monospace;
+    font-size: clamp(19px, 4.2vw, 24px);
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+    text-align: left;
+    width: 100%;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.skip-hint {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(6px, 1.8vw, 8px);
+    color: #555555;
+    align-self: flex-end;
+    margin-top: 6px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.undertale-box.typing .skip-hint {
+    opacity: 1;
+}
+
+.options-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.option-btn {
+    width: 100%;
+    background-color: #000000;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 2.8vw, 12px);
+    padding: 12px 14px;
+    min-height: 44px; /* Apple minimum touch target guidelines */
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    line-height: 1.35;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.option-btn:hover, .option-btn:focus-visible, .option-btn:active {
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #ffff00;
+    box-shadow: 0 0 8px #ffff00;
+    outline: none;
+}
+
+/* 7. CINEMATIC UNSTAKABLE RESULTS VIEW */
+.cinematic-view {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-top: -10px;
+    padding: 4px 0;
+    position: relative;
+}
+
+.cinematic-view.rumble {
+    animation: rumble 0.12s ease-in-out infinite;
+}
+
+@keyframes rumble {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+    50% { transform: translate(2px, -1px) rotate(0.5deg); }
+    75% { transform: translate(-1px, -2px) rotate(-0.5deg); }
+}
+
+/* Perfect Square Wrapper */
+.cinematic-soul-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+/* Orbiting Ring Container of 7 Souls */
+.orbit-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+}
+
+.orbit-ring.fade-out {
+    opacity: 0;
+    transform: scale(1.3);
+}
+
+/* Keyframe animation to orbit 360° while maintaining 100% upright orientation */
+@keyframes orbitUpright {
+    0% {
+        transform: rotate(var(--angle)) translateY(-56px) rotate(calc(-1 * var(--angle)));
+    }
+    100% {
+        transform: rotate(calc(var(--angle) + 360deg)) translateY(-56px) rotate(calc(-1 * (var(--angle) + 360deg)));
+    }
+}
+
+.orbit-soul {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    margin-left: -9px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    opacity: 0.85;
+    animation: orbitUpright 14s linear infinite;
+}
+
+/* Trigonometric 360° / 7 Perfect Circle Distribution with Upright Orientation */
+.orbit-soul.red    { --angle: 0deg;     filter: drop-shadow(0 0 6px #FF0000); }
+.orbit-soul.cyan   { --angle: 51.4deg;  filter: drop-shadow(0 0 6px #00FFFF); }
+.orbit-soul.orange { --angle: 102.8deg; filter: drop-shadow(0 0 6px #FF7F00); }
+.orbit-soul.blue   { --angle: 154.2deg; filter: drop-shadow(0 0 6px #0000FF); }
+.orbit-soul.purple { --angle: 205.7deg; filter: drop-shadow(0 0 6px #800080); }
+.orbit-soul.green  { --angle: 257.1deg; filter: drop-shadow(0 0 6px #00FF00); }
+.orbit-soul.yellow { --angle: 308.5deg; filter: drop-shadow(0 0 6px #FFFF00); }
+
+.cinematic-soul-img {
+    object-fit: contain;
+    image-rendering: pixelated;
+    transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    z-index: 10;
+}
+
+/* 100% Pure White Soul during suspense buildup */
+.cinematic-soul-img.dim-white {
+    width: 44px;
+    height: 44px;
+    filter: brightness(0) invert(1) drop-shadow(0 0 14px #ffffff) !important;
+    opacity: 0.95;
+    animation: pulseWhite 2s ease-in-out infinite;
+}
+
+@keyframes pulseWhite {
+    0%, 100% { opacity: 0.75; transform: scale(0.96); filter: brightness(0) invert(1) drop-shadow(0 0 10px #ffffff) !important; }
+    50% { opacity: 1.0; transform: scale(1.06); filter: brightness(0) invert(1) drop-shadow(0 0 20px #ffffff) !important; }
+}
+
+.cinematic-soul-img.pre-reveal {
+    width: 60px;
+    height: 60px;
+    opacity: 1;
+    filter: brightness(1.15) drop-shadow(0 0 22px currentColor);
+    animation: pulsePre 0.6s ease-in-out infinite alternate;
+}
+
+.cinematic-soul-img.revealed {
+    width: 88px;
+    height: 88px;
+    opacity: 1;
+    filter: brightness(1.25) drop-shadow(0 0 36px currentColor);
+    animation: float 2.5s ease-in-out infinite, pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulsePre {
+    0% { transform: scale(1); filter: brightness(1.0) drop-shadow(0 0 14px currentColor); }
+    100% { transform: scale(1.15); filter: brightness(1.45) drop-shadow(0 0 28px currentColor); }
+}
+
+.cinematic-buildup-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(10px, 3vw, 14px);
+    color: #888888;
+    margin-top: 10px;
+    letter-spacing: 1px;
+    line-height: 1.5;
+    transition: transform 1.2s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.6s ease, text-shadow 0.6s ease, opacity 0.5s ease;
+    animation: pulseText 1.8s ease-in-out infinite;
+}
+
+.cinematic-buildup-text.slide-up {
+    transform: translateY(-16px);
+    animation: none;
+}
+
+@keyframes pulseText {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1.0; }
+}
+
+.cinematic-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(16px, 5.5vw, 26px);
+    margin-top: 8px;
+    margin-bottom: 14px;
+    letter-spacing: 2px;
+    line-height: 1.3;
+    text-transform: uppercase;
+    animation: titleGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.03); }
+}
+
+.cinematic-lore {
+    font-family: 'VT323', monospace;
+    font-size: clamp(19px, 4.5vw, 28px);
+    line-height: 1.35;
+    color: #ffffff;
+    width: 100%;
+    max-width: 620px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.cinematic-action {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.cinematic-action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cinematic-action-btn {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.65);
+    border: none;
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(9px, 2.5vw, 11px);
+    padding: 10px 18px;
+    min-height: 44px; /* Touch friendly size */
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+    text-transform: uppercase;
+}
+
+.cinematic-action-btn:hover, .cinematic-action-btn:focus-visible, .cinematic-action-btn:active {
+    color: #ffffff;
+    text-shadow: 0 0 10px #ffffff;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+
+/* 8. MOBILE & TABLET OPTIMIZATIONS */
+@media (max-width: 500px) {
+    body {
+        padding: max(6px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    }
+    .game-container {
+        width: 100%;
+    }
+    .undertale-box {
+        padding: 12px 14px;
+        min-height: 105px;
+    }
+    .cinematic-soul-wrapper {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 10px;
+    }
+    .orbit-ring {
+        width: 120px;
+        height: 120px;
+    }
+
+    @keyframes orbitUprightMobile {
+        0% {
+            transform: rotate(var(--angle)) translateY(-48px) rotate(calc(-1 * var(--angle)));
+        }
+        100% {
+            transform: rotate(calc(var(--angle) + 360deg)) translateY(-48px) rotate(calc(-1 * (var(--angle) + 360deg)));
+        }
+    }
+
+    .orbit-soul {
+        animation: orbitUprightMobile 14s linear infinite;
+    }
+
+    .cinematic-soul-img.revealed {
+        width: 72px;
+        height: 72px;
+    }
+
+    .cinematic-action-buttons {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+    }
+}
+
+@media (min-width: 501px) and (max-width: 900px) {
+    .game-container {
+        width: 90%;
+        max-width: 600px;
+    }
+    .cinematic-action-buttons {
+        gap: 14px;
+    }
+}
+
+/* 9. GLOBAL UTILITY FOR ABSOLUTE HIDING */
+.hidden {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
