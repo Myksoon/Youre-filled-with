@@ -29,8 +29,8 @@
 
 ### Typography & Visual Effects
 * **Primary Fonts:** 
-  - `'VT323', monospace` (Authentic 8-bit text box font for dialogue and narrative text)
-  - `'Press Start 2P', monospace` (Retro gaming font for option buttons, headers, and progress trackers)
+  - `'VT323', monospace` (Authentic 8-bit text font for questions, dialogue, options, and narrative text)
+  - `'Press Start 2P', monospace` (Retro gaming font for top bar icons, headers, and skip hints)
 * **Typewriter Effect:** 
   - Text rendered character-by-character (~25ms–30ms printing interval per character).
   - Web Audio API chiptune audio chirps (8-bit square wave pitch pulses) per printed character.

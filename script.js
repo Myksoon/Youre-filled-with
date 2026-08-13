@@ -11,7 +11,7 @@
         yellow: { name: "JUSTICE", color: "#FFFF00", image: "image/Justice.webp" }
     };
 
-    /* Exact single custom quote for 0:50s (10 seconds before grand reveal) */
+    /* Exact single custom quote for audio time 0:50s (+5s real-time into finale) */
     const TRAIT_BUILDUP_QUOTES = {
         red: "* Despite the world trying to erase you, your soul remembered how to continue.",
         cyan: "* Despite the noise of battle you let time guide your next step.",
@@ -22,7 +22,7 @@
         yellow: "* Despite having every reason to hate, you refused to become cruel."
     };
 
-    /* Initial ambient suspense teasers during 0:00 - 0:50s (Changes once every 10.5 seconds) */
+    /* Initial ambient suspense teasers during audio time 0:45s - 0:50s (+0s to +5s real-time) */
     const AMBIENT_TEASERS = [
         "* Deep inside the darkness, a quiet heartbeat begins to resonate...",
         "* A fragile flame flickers... refusing to be extinguished by the wind.",
@@ -258,10 +258,16 @@
         }
     }
 
+    let finaleFadeInterval = null;
+
     function playQuizBgm() {
         if (isMuted) return;
         initWebAudio();
         try {
+            if (finaleFadeInterval) {
+                clearInterval(finaleFadeInterval);
+                finaleFadeInterval = null;
+            }
             if (finaleBgm) {
                 finaleBgm.pause();
                 finaleBgm.currentTime = 0;
@@ -275,7 +281,7 @@
         } catch (e) {}
     }
 
-    function playFinaleBgm() {
+    function playFinaleBgm(startTime, fadeDurationMs = 2000, targetVolume = 0.35) {
         if (isMuted) return;
         initWebAudio();
         try {
@@ -284,14 +290,48 @@
                 quizBgm.currentTime = 0;
             }
             if (finaleBgm) {
-                finaleBgm.volume = 0.35;
+                if (finaleFadeInterval) {
+                    clearInterval(finaleFadeInterval);
+                    finaleFadeInterval = null;
+                }
+
+                if (startTime !== undefined && (finaleBgm.currentTime < startTime || finaleBgm.currentTime >= 62.0)) {
+                    finaleBgm.currentTime = startTime;
+                    finaleBgm.volume = 0;
+                }
+
                 const p = finaleBgm.play();
                 if (p !== undefined) p.catch(() => {});
+
+                if (finaleBgm.volume < targetVolume) {
+                    const stepCount = Math.max(1, Math.floor(fadeDurationMs / 40));
+                    const volumeStep = (targetVolume - finaleBgm.volume) / stepCount;
+
+                    finaleFadeInterval = setInterval(() => {
+                        if (!finaleBgm || isMuted) {
+                            clearInterval(finaleFadeInterval);
+                            finaleFadeInterval = null;
+                            return;
+                        }
+                        const newVol = Math.min(targetVolume, finaleBgm.volume + volumeStep);
+                        finaleBgm.volume = newVol;
+                        if (newVol >= targetVolume) {
+                            clearInterval(finaleFadeInterval);
+                            finaleFadeInterval = null;
+                        }
+                    }, 40);
+                } else {
+                    finaleBgm.volume = targetVolume;
+                }
             }
         } catch (e) {}
     }
 
     function stopAllAudio() {
+        if (finaleFadeInterval) {
+            clearInterval(finaleFadeInterval);
+            finaleFadeInterval = null;
+        }
         if (quizBgm) quizBgm.pause();
         if (finaleBgm) finaleBgm.pause();
     }
@@ -328,6 +368,7 @@
     let preRevealTimer = null;
     let dropTimer = null;
     let loreTimer = null;
+    let actionButtonsTimer = null;
     let teaserCycleInterval = null;
 
     const topBarEl = document.getElementById('top-bar');
@@ -665,6 +706,7 @@
         if (preRevealTimer) clearTimeout(preRevealTimer);
         if (dropTimer) clearTimeout(dropTimer);
         if (loreTimer) clearTimeout(loreTimer);
+        if (actionButtonsTimer) clearTimeout(actionButtonsTimer);
         if (teaserCycleInterval) clearInterval(teaserCycleInterval);
 
         if (topBarEl) topBarEl.classList.remove('hidden');
@@ -985,7 +1027,7 @@
         let ambientIdx = 0;
         buildupTextEl.innerText = AMBIENT_TEASERS[0];
 
-        // Ambient teasers change ONLY once every 10.5 SECONDS (10500ms) during initial buildup (0:00 - 0:50s)
+        // Ambient teasers change ONCE after 2.5 SECONDS during initial buildup (audio 0:45s - 0:50s)
         if (teaserCycleInterval) clearInterval(teaserCycleInterval);
         teaserCycleInterval = setInterval(() => {
             if (quote10sTriggered || preRevealTriggered || dropTriggered) {
@@ -994,21 +1036,23 @@
             }
             ambientIdx = (ambientIdx + 1) % AMBIENT_TEASERS.length;
             buildupTextEl.innerText = AMBIENT_TEASERS[ambientIdx];
-        }, 10500); // 10500ms = EXACT 10.5 SECONDS!
+        }, 2500);
 
         cinematicTitleEl.classList.add('hidden');
         cinematicLoreEl.classList.add('hidden');
         cinematicActionEl.classList.add('hidden');
         cinematicActionEl.innerHTML = "";
 
-        playFinaleBgm();
+        // Jump music directly to 45.0s into the audio track so the 1:00.0s drop hits in 15 seconds!
+        const AUDIO_START_OFFSET = 45.0;
+        const QUOTE_10S_SECONDS = 50.0;  // 10 seconds before track drop (audio 0:50s / +5s real-time): display custom trait quote!
+        const PRE_REVEAL_SECONDS = 57.0; // 3 seconds before track drop (audio 0:57s / +12s real-time): display "* YOU ARE FILLED WITH..."!
+        const DROP_TIME_SECONDS = 60.0;  // EXACT 1:00.0s AUDIO TRACK DROP BEAT (+15s real-time)
+        const LORE_TIME_SECONDS = 62.0;  // EXACT 1:02.0s AUDIO TRACK LORE DESCRIPTIONS REVEAL (+17s real-time)
 
-        const QUOTE_10S_SECONDS = 50.0;  // 10 seconds before grand reveal: display custom trait quote!
-        const PRE_REVEAL_SECONDS = 57.0; // 3 seconds before grand reveal: display "* YOU ARE FILLED WITH..."!
-        const DROP_TIME_SECONDS = 60.0;  // EXACT 1:00.0s (1 MINUTE) DROP BEAT + ENCOUNTER SFX + TITLE REVEAL
-        const LORE_TIME_SECONDS = 62.0;  // EXACT 01:02.0s LORE DESCRIPTIONS REVEAL
+        playFinaleBgm(AUDIO_START_OFFSET);
 
-        // 1. Display Custom Trait Quote at 0:50s (10 Seconds before Grand Reveal)
+        // 1. Display Custom Trait Quote at audio 0:50s (+5s real-time)
         function execute10SecondCustomQuote() {
             if (quote10sTriggered || preRevealTriggered || dropTriggered) return;
             quote10sTriggered = true;
@@ -1018,7 +1062,7 @@
             buildupTextEl.innerText = TRAIT_BUILDUP_QUOTES[winningTrait] || TRAIT_BUILDUP_QUOTES.red;
         }
 
-        // 2. Pre-Reveal Countdown at 0:57s (3 Seconds before Grand Reveal) - Displays "* YOU ARE FILLED WITH..."
+        // 2. Pre-Reveal Countdown at audio 0:57s (+12s real-time) - Displays "* YOU ARE FILLED WITH..."
         function execute3SecondPreReveal() {
             if (preRevealTriggered || dropTriggered) return;
             preRevealTriggered = true;
@@ -1044,7 +1088,7 @@
             cinematicViewEl.classList.add('rumble');
         }
 
-        // 3. Grand Reveal Drop Beat & Encounter SFX (at EXACTLY 1:00.0s / 1 MINUTE)
+        // 3. Grand Reveal Drop Beat & Encounter SFX (at EXACTLY audio 1:00.0s / +15s real-time)
         function executeDropBeatReveal() {
             if (dropTriggered) return;
             dropTriggered = true;
@@ -1053,7 +1097,7 @@
 
             playFinaleBgm();
 
-            // Fire Undertale Encounter Full SFX at 1:00.0s sharp
+            // Fire Undertale Encounter Full SFX at drop beat sharp
             playEncounterSfx();
 
             // Double Flash of white light following the encounter sound effect
@@ -1073,14 +1117,14 @@
             cinematicSoulImg.style.color = soulInfo.color;
             cinematicSoulImg.style.filter = `drop-shadow(0 0 36px ${soulInfo.color}) brightness(1.25)`;
 
-            // Reveal Title cleanly in glowing trait color at 1:00.0s
+            // Reveal Title cleanly in glowing trait color at drop beat
             cinematicTitleEl.classList.remove('hidden');
             cinematicTitleEl.innerText = soulInfo.name;
             cinematicTitleEl.style.color = soulInfo.color;
             cinematicTitleEl.style.textShadow = `0 0 20px ${soulInfo.color}`;
         }
 
-        // 4. Lore Descriptions & Restart Button Reveal (at 01:02.0s EXACTLY)
+        // 4. Lore Descriptions & Restart Button Reveal (at audio 1:02.0s / +17s real-time)
         function executeLoreDescriptionsReveal() {
             if (loreTriggered) return;
             loreTriggered = true;
@@ -1092,35 +1136,38 @@
             typeText(
                 RESULTS_TEXT[winningTrait],
                 () => {
-                    cinematicActionEl.classList.remove('hidden');
-                    cinematicActionEl.innerHTML = `
-                        <div class="cinematic-action-buttons">
-                            <button id="save-btn" class="cinematic-action-btn" type="button" tabindex="0">* [ SAVE RESULT ]</button>
-                            <button id="restart-btn" class="cinematic-action-btn" type="button" tabindex="0">* [ RESTART ECHO ]</button>
-                        </div>
-                    `;
+                    if (actionButtonsTimer) clearTimeout(actionButtonsTimer);
+                    actionButtonsTimer = setTimeout(() => {
+                        cinematicActionEl.classList.remove('hidden');
+                        cinematicActionEl.innerHTML = `
+                            <div class="cinematic-action-buttons">
+                                <button id="save-btn" class="cinematic-action-btn" type="button" tabindex="0">* [ SAVE RESULT ]</button>
+                                <button id="restart-btn" class="cinematic-action-btn" type="button" tabindex="0">* [ RESTART ECHO ]</button>
+                            </div>
+                        `;
 
-                    const bindSaveBtn = document.getElementById('save-btn');
-                    if (bindSaveBtn) {
-                        const triggerSave = (e) => {
-                            if (e) e.stopPropagation();
-                            playButtonSfx();
-                            downloadResultCard(winningTrait);
-                        };
-                        bindSaveBtn.onclick = triggerSave;
-                        bindSaveBtn.ontouchstart = triggerSave;
-                    }
+                        const bindSaveBtn = document.getElementById('save-btn');
+                        if (bindSaveBtn) {
+                            const triggerSave = (e) => {
+                                if (e) e.stopPropagation();
+                                playButtonSfx();
+                                downloadResultCard(winningTrait);
+                            };
+                            bindSaveBtn.onclick = triggerSave;
+                            bindSaveBtn.ontouchstart = triggerSave;
+                        }
 
-                    const bindRestartBtn = document.getElementById('restart-btn');
-                    if (bindRestartBtn) {
-                        const triggerRestart = (e) => {
-                            if (e) e.stopPropagation();
-                            playButtonSfx();
-                            restartQuiz();
-                        };
-                        bindRestartBtn.onclick = triggerRestart;
-                        bindRestartBtn.ontouchstart = triggerRestart;
-                    }
+                        const bindRestartBtn = document.getElementById('restart-btn');
+                        if (bindRestartBtn) {
+                            const triggerRestart = (e) => {
+                                if (e) e.stopPropagation();
+                                playButtonSfx();
+                                restartQuiz();
+                            };
+                            bindRestartBtn.onclick = triggerRestart;
+                            bindRestartBtn.ontouchstart = triggerRestart;
+                        }
+                    }, 1000); // 1-second delay after description typewriter completes
                 },
                 cinematicLoreEl,
                 false,
@@ -1150,22 +1197,22 @@
             finaleBgm.ontimeupdate = checkAudioTime;
         }
 
-        // Precision timer backups
+        // Precision timer backups (calculated relative to 45.0s audio start offset)
         quote10sTimer = setTimeout(() => {
             execute10SecondCustomQuote();
-        }, QUOTE_10S_SECONDS * 1000);
+        }, (QUOTE_10S_SECONDS - AUDIO_START_OFFSET) * 1000);
 
         preRevealTimer = setTimeout(() => {
             execute3SecondPreReveal();
-        }, PRE_REVEAL_SECONDS * 1000);
+        }, (PRE_REVEAL_SECONDS - AUDIO_START_OFFSET) * 1000);
 
         dropTimer = setTimeout(() => {
             executeDropBeatReveal();
-        }, DROP_TIME_SECONDS * 1000);
+        }, (DROP_TIME_SECONDS - AUDIO_START_OFFSET) * 1000);
 
         loreTimer = setTimeout(() => {
             executeLoreDescriptionsReveal();
-        }, LORE_TIME_SECONDS * 1000);
+        }, (LORE_TIME_SECONDS - AUDIO_START_OFFSET) * 1000);
     }
 
     function restartQuiz() {
@@ -1175,6 +1222,7 @@
         if (preRevealTimer) clearTimeout(preRevealTimer);
         if (dropTimer) clearTimeout(dropTimer);
         if (loreTimer) clearTimeout(loreTimer);
+        if (actionButtonsTimer) clearTimeout(actionButtonsTimer);
         if (teaserCycleInterval) clearInterval(teaserCycleInterval);
 
         for (const key in scores) {
