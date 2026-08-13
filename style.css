@@ -355,14 +355,14 @@ body {
 .cinematic-soul-img.dim-white {
     width: 44px;
     height: 44px;
-    filter: brightness(0) invert(1) drop-shadow(0 0 14px #ffffff) !important;
+    filter: brightness(1000%) drop-shadow(0 0 14px #ffffff) !important;
     opacity: 0.95;
     animation: pulseWhite 2s ease-in-out infinite;
 }
 
 @keyframes pulseWhite {
-    0%, 100% { opacity: 0.75; transform: scale(0.96); filter: brightness(0) invert(1) drop-shadow(0 0 10px #ffffff) !important; }
-    50% { opacity: 1.0; transform: scale(1.06); filter: brightness(0) invert(1) drop-shadow(0 0 20px #ffffff) !important; }
+    0%, 100% { opacity: 0.75; transform: scale(0.96); filter: brightness(1000%) drop-shadow(0 0 10px #ffffff) !important; }
+    50% { opacity: 1.0; transform: scale(1.06); filter: brightness(1000%) drop-shadow(0 0 20px #ffffff) !important; }
 }
 
 .cinematic-soul-img.pre-reveal {

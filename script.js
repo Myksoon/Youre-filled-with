@@ -331,7 +331,6 @@
     let teaserCycleInterval = null;
 
     const topBarEl = document.getElementById('top-bar');
-    const devSkipBtn = document.getElementById('dev-skip-btn');
     const quizViewEl = document.getElementById('quiz-view');
     const cinematicViewEl = document.getElementById('cinematic-view');
     const dialogueBoxEl = document.getElementById('dialogue-box');
@@ -1188,18 +1187,6 @@
     }
 
     /* Event Listeners */
-    if (devSkipBtn) {
-        const handleDevSkip = () => {
-            playButtonSfx();
-            scores.red += 10;
-            renderResult();
-            if (finaleBgm) {
-                finaleBgm.currentTime = 55.0; // Fast-forward directly to 0:55s!
-            }
-        };
-        devSkipBtn.onclick = handleDevSkip;
-        devSkipBtn.ontouchstart = handleDevSkip;
-    }
 
     dialogueBoxEl.addEventListener('click', () => {
         if (isTyping && !isCinematicSequence) {
